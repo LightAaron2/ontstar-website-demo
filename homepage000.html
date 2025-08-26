@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OneStar</title>
+  <style>
+    :root{
+      --primary:#2b6cff;
+      --primary-600:#1f58db;
+      --bg:#f7fbff;
+      --card:#ffffff;
+      --text:#0f172a;
+      --muted:#64748b;
+      --shadow:0 12px 30px rgba(28, 50, 120, .15);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0}
+    body{
+      font-family: "Segoe UI", Arial, system-ui, -apple-system, "PingFang SC",
+                   "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 10% 10%, #eaf2ff 0%, transparent 60%),
+        radial-gradient(900px 500px at 80% 40%, #e6f7ff 0%, transparent 60%),
+        var(--bg);
+    }
+
+    /* 顶部导航（浅色磨砂 + 左上角 Logo 预留位） */
+    header{
+      position: sticky; top:0; z-index:100;
+      background: rgba(255,255,255,.8);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(15,23,42,.06);
+    }
+    .nav-wrap{
+      max-width:1200px; margin:0 auto;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 22px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px; font-weight:700; color:#1f2937;
+    }
+    .brand img{height:28px; width:auto; display:block}
+    nav a{
+      color:#1f2937; text-decoration:none; font-size:15px; font-weight:500;
+      margin:0 14px; padding:8px 4px; border-radius:8px; transition:.2s;
+    }
+    nav a:hover{color:var(--primary)}
+
+    /* 首屏区：左文右图 */
+    .hero{
+      max-width:1200px; margin:0 auto; padding:72px 22px 64px;
+      display:grid; grid-template-columns: 1.15fr 1fr; gap:48px; align-items:center;
+    }
+    .hero h1{
+      margin:0 0 18px;
+      font-size: clamp(32px, 5vw, 56px);
+      line-height:1.1; letter-spacing:.2px;
+      /* 轻微渐变标题，更现代 */
+      background: linear-gradient(180deg, #0f172a 0%, #0f172a 60%, #294dff 120%);
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+    }
+    .hero p{
+      margin:0 0 28px; font-size:18px; line-height:1.75; color:var(--muted);
+    }
+    .btn-row{display:flex; gap:16px; flex-wrap:wrap}
+    .btn{
+      border:0; cursor:pointer; font-weight:600; font-size:15px;
+      padding:12px 20px; border-radius:12px; transition: transform .12s ease, box-shadow .2s ease, background .2s;
+    }
+    .btn-primary{ background:var(--primary); color:#fff; box-shadow: var(--shadow)}
+    .btn-primary:hover{ background:var(--primary-600); transform: translateY(-1px)}
+    .btn-ghost{
+      background:#fff; color:var(--primary); border:1px solid rgba(43,108,255,.2);
+    }
+    .btn-ghost:hover{ background:#f5f8ff; transform: translateY(-1px)}
+
+    /* 右侧图片卡片与偏移背景块 */
+    .media{
+      position:relative; padding:14px;
+    }
+    .media .back-block{
+      position:absolute; right:-16px; bottom:-12px;
+      width:88%; height:68%;
+      background:#d9e8ff; border-radius:18px; filter: blur(.2px);
+      opacity:.6; z-index:0;
+    }
+    .media .card{
+      position:relative; z-index:1; border-radius:18px; overflow:hidden;
+      box-shadow: var(--shadow); background:var(--card);
+    }
+    .media img{display:block; width:100%; height:auto}
+
+    /* 页脚 */
+    footer{
+      margin-top:40px; padding:28px 16px; text-align:center;
+      color:#6b7280; background:#fff; border-top:1px solid rgba(15,23,42,.06);
+    }
+
+    /* 响应式 */
+    @media (max-width: 960px){
+      .hero{ grid-template-columns: 1fr; padding-top:48px}
+      .media{ order:-1; padding:0 0 8px}
+      .media .back-block{ right:-10px; bottom:-8px; width:80%; height:56%}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部导航 -->
+  <header>
+    <div class="nav-wrap">
+      <div class="brand">
+        <!-- 左上角公司图标：替换为你的 logo 文件 -->
+        <img src="logo.jpg" alt="OneStar Logo">
+      </div>
+      <nav>
+        <a href="#home">首页</a>
+        <a href="#products">数据产品</a>
+        <a href="#solutions">模型产品</a>
+        <a href="#education">星盟测评榜单</a>
+        <a href="#community">解决方案</a>
+        <a href="#about">更多内容</a>
+        <a href="#more">MENU_MORE</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 首屏：左文右图 -->
+  <section class="hero" id="home">
+    <div class="text">
+      <h1>多模态数据采集软硬件系统 FastUMI Pro</h1>
+      <p>{{HERO_SUBTITLE}}</p>
+      <div class="btn-row">
+        <button class="btn btn-primary">定制咨询</button>
+        <button class="btn btn-ghost">联系我们</button>
+      </div>
+    </div>
+
+    <div class="media">
+      <div class="back-block"></div>
+      <div class="card">
+        <!-- 右侧主图：替换为你的展示图 -->
+        <img src="hero.jpg" alt="Hero Image">
+      </div>
+    </div>
+  </section>
+
+  <!-- 底部 -->
+  <footer>
+    © {{COMPANY_NAME}} {{YEAR}}. All rights reserved.
+  </footer>
+
+</body>
+</html>

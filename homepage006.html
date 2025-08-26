@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FastUMI Pro | OneStar</title>
+<style>
+  :root{
+    --primary:#2b6cff;
+    --primary-600:#1f58db;
+    --ink:#0f172a;
+    --muted:#5b6b7f;
+    --card:#ffffff;
+    --bg:#f6f9ff;
+    --line:rgba(15,23,42,.08);
+    --shadow:0 12px 30px rgba(28,50,120,.15);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",PingFang SC,Helvetica,Arial,"Microsoft YaHei",sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 600px at 8% 8%, #eaf2ff 0%, transparent 60%),
+      radial-gradient(900px 500px at 85% 30%, #e6f7ff 0%, transparent 60%),
+      var(--bg);
+  }
+  a{color:inherit;text-decoration:none}
+  .container{max-width:1200px;margin:0 auto;padding:0 22px}
+  .pill{border:1px solid var(--line);padding:6px 12px;border-radius:999px;background:#fff}
+  .btn{border:0;border-radius:12px;padding:12px 18px;font-weight:600;cursor:pointer;transition:.15s}
+  .btn-primary{background:var(--primary);color:#fff;box-shadow:var(--shadow)}
+  .btn-primary:hover{background:var(--primary-600);transform:translateY(-1px)}
+  .btn-ghost{background:#fff;color:var(--primary);border:1px solid rgba(43,108,255,.2)}
+  .btn-ghost:hover{background:#f1f5ff}
+
+  /* 头部（保持不变） */
+  header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800; padding: 6px 0;}
+  .brand img { height: 40px; display: block; }
+  .menu{display:flex;gap:12px; position: relative;}
+  .menu a{padding:8px 10px;border-radius:10px}
+  .menu a:hover{color:var(--primary);background:#f3f6ff}
+
+  /* 英雄区 */
+  .hero{padding:64px 0}
+  .hero-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:48px;align-items:center}
+  .title{font-size:clamp(28px,4.6vw,44px);line-height:1.15;margin:10px 0 12px}
+  .subtitle{color:var(--muted);line-height:1.8;margin:0 0 24px}
+  .cta{display:flex;gap:14px;flex-wrap:wrap}
+  .media{position:relative}
+  .media .back{position:absolute;right:-12px;bottom:-12px;width:86%;height:64%;border-radius:18px;background:#d9e8ff;opacity:.6}
+  .media .card{position:relative;border-radius:18px;overflow:hidden;background:#fff;box-shadow:var(--shadow)}
+  .media img{display:block;width:100%;height:auto}
+
+  /* 通用区块 */
+  .section{padding:56px 0;border-top:1px solid var(--line)}
+  .section h2{font-size:28px;margin:0 0 18px}
+  .muted{color:var(--muted)}
+  .section-highlight { background: linear-gradient(180deg, #f6f9ff 0%, #ffffff 100%); }
+  .title-block { text-align: center; padding: 40px 20px; }
+  .title-block h2 { font-size: 32px; font-weight: 700; margin: 0; color: var(--ink); }
+  .title-block .subtitle { margin: 12px 0 20px; color: var(--muted); font-size: 16px; line-height: 1.6; }
+  .title-block .title-underline { display: inline-block; width: 80px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--primary), var(--primary-600)); }
+
+  /* 九宫格展示墙 */
+  .grid9{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .grid9 .cell{border-radius:14px;overflow:hidden;background:#fff;box-shadow:var(--shadow)}
+  .grid9 img{width:100%;display:block}
+
+  /* 说明条幅、两列卡片、表格、页脚 */
+  .banner{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:28px;line-height:1.9;box-shadow:var(--shadow)}
+  .cols{display:grid;grid-template-columns:2fr 1fr;gap:18px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+  .card h3{margin:0 0 12px}
+  .list{margin:0;padding-left:18px}
+  .list li{margin:6px 0}
+  .download{display:flex;justify-content:center;padding:14px 0}
+  .download .btn{min-width:180px}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+  th,td{padding:14px;border-bottom:1px solid var(--line);text-align:center}
+  th{background:#f7f9ff}
+  tr:last-child td{border-bottom:0}
+  footer{margin-top:40px;padding:28px 0;border-top:1px solid var(--line);text-align:center;color:var(--muted);background:#fff}
+
+  /* 轮播（多实例） */
+  .gallery-carousel { position: relative; }
+  .gallery-viewport { overflow: hidden; width: 100%; }
+  .gallery-track { display: flex; transition: transform .35s ease; will-change: transform; }
+  .gallery-slide { min-width: 100%; padding: 12px 0; box-sizing: border-box; }
+
+  /* 左右箭头（SVG，几何居中） */
+  .gallery-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: none;
+    cursor: pointer;
+    width: 48px;
+    height: 48px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+    opacity: 0.6;
+  }
+  .gallery-btn:hover { opacity: 1; transform: translateY(-50%) scale(1.1); }
+  .gallery-btn:active { transform: translateY(-50%) scale(0.95); }
+  .gallery-btn.prev { left: 16px;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='black' viewBox='0 0 24 24'><path d='M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z'/></svg>") no-repeat center;
+    background-size: 28px 28px; }
+  .gallery-btn.next { right: 16px;
+    background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='black' viewBox='0 0 24 24'><path d='M8.59 16.59 13.17 12 8.59 7.41 10 6l6 6-6 6z'/></svg>") no-repeat center;
+    background-size: 28px 28px; }
+
+  /* 指示点正圆 */
+  .gallery-dots { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+  .gallery-dots button { width: 10px; height: 10px; border-radius: 50%; background: #cfd3dc; border: 0; cursor: pointer; padding: 0; }
+  .gallery-dots button[aria-selected="true"] { background: #5562ff; }
+
+  @media (max-width: 640px) {
+    .grid9 { gap: 6px; }
+    .gallery-btn { width: 36px; height: 36px; }
+  }
+
+  /* 单张图片 + 左上角“解决方案”角标 */
+  .image-badge-wrap{ position:relative; border-radius:16px; overflow:hidden; box-shadow:var(--shadow); background:#fff; height: var(--hero-h, clamp(320px, 42vw, 560px)); }
+  .image-badge-wrap img{ display:block; width:100%; height:100%; object-fit:cover; }
+  .image-badge{ position:absolute; left:16px; top:16px; z-index:2; background:rgba(15,23,42,.85); color:#fff; padding:8px 12px; border-radius:10px; font-weight:700; letter-spacing:.08em; }
+
+  /* 公司公告区 + 快捷入口 */
+  .announce{position:relative;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:22px;min-height:260px}
+  .announce .tag{position:absolute;left:14px;top:14px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-weight:600}
+  .announce .cta{position:absolute;right:14px;top:14px}
+  .announce .body{display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:18px}
+  .quick-row{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center}
+  .quick-links{display:flex;flex-wrap:wrap;gap:12px}
+  .quick-links .pill{padding:10px 14px;border-radius:12px}
+  .subscribe-box{display:flex;align-items:center;gap:10px}
+  .subscribe-box input{height:38px;border:1px solid var(--line);border-radius:10px;padding:0 12px;outline:none}
+  .subscribe-box label{font-weight:600}
+
+  /* 响应式 */
+  @media (max-width:960px){
+    .hero-grid{grid-template-columns:1fr;gap:22px}
+    .cols{grid-template-columns:1fr}
+    .grid9{grid-template-columns:repeat(2,1fr)}
+    .quick-row{grid-template-columns:1fr}
+  }
+  @media (max-width:560px){
+    .grid9{grid-template-columns:1fr}
+  }
+  .title .accent { color: var(--primary); }
+  .media .back.back-2{ position:absolute; left:-10px; top:-18px; width:72%; height:56%; border-radius:18px; background:#cfe4ff; opacity:.35; }
+
+  /* ===================== Leaderboards 样式 ===================== */
+  .lb-top{ padding:24px 0 8px; display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:flex-start; }
+  .lb-logo{ display:flex;align-items:center;gap:10px;margin-bottom:8px; font-weight:800;color:#ff6b00; }
+  .lb-logo .brand-badge{width:32px;height:32px;border-radius:10px; display:grid;place-items:center; color:#fff;background:linear-gradient(135deg,#ff6b00,#ff9f4d); box-shadow:0 6px 14px rgba(255,107,0,.25);}
+  .lb-title{ font-size:clamp(42px,7.5vw,72px); font-weight:800;letter-spacing:.4px;line-height:1.02;margin:0; }
+  .lb-desc{ color:var(--muted); line-height:1.9; font-size:15px }
+  .lb-section-hint{ color:#a3a3ad; font-weight:700; margin:18px 0 12px }
+  .lb-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px }
+  @media (max-width:1024px){ .lb-grid{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:640px){ .lb-top{grid-template-columns:1fr} .lb-grid{grid-template-columns:1fr} }
+  .lb-card{ background:#2f3137; color:#e7eaf1; border-radius:14px; padding:16px 16px 12px; box-shadow: 0 10px 24px rgba(25,38,74,.22) }
+  .lb-head{ display:flex;align-items:center;gap:10px;margin-bottom:8px;color:#cfd6ee;font-weight:700 }
+  .lb-icon{ width:22px;height:22px;border-radius:6px; display:grid;place-items:center; background:linear-gradient(135deg,#c6d3ff,#7aa0ff); color:#1b2451;font-size:14px }
+  .lb-sub{ color:#aeb5c9;font-size:13px;line-height:1.6;margin-bottom:10px }
+  .lb-row{ display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;margin:9px 0 }
+  .lb-rank{ width:26px;height:26px;border-radius:7px;background:#21232a;color:#cfd6ee; display:grid;place-items:center;font-weight:700;font-size:12px }
+  .lb-name{ font-weight:600 }
+  .lb-score{ font-variant-numeric:tabular-nums;color:#cfd6ee }
+  .lb-bar{ height:8px;border-radius:6px;background:#1f2230;overflow:hidden;margin-top:6px;position:relative }
+  .lb-bar span{ display:block;height:100%;border-radius:6px; background:linear-gradient(90deg,#6ea0ff,#8ae4ff 70%,#b1f5ff); width:0%; transition:width .8s ease; }
+  .lb-bar::after{ content:"";position:absolute;right:6px;top:2px;width:34px;height:4px;border-radius:2px; background:linear-gradient(90deg,#98a8ff,#c0ecff) }
+  .lb-more{ display:flex;align-items:center;gap:6px;margin-top:8px;color:#aeb5c9;font-size:13px }
+  .lb-more:after{ content:"→" }
+
+  /* ========= 数据产品：悬停下拉菜单（半透明 + 渐显） ========= */
+  .menu .dropdown{ position: relative; }
+  .menu .dropdown-toggle{ display:inline-block;padding:8px 10px;border-radius:10px; }
+  .menu .dropdown-panel{
+    position:absolute; top:100%; left:0; 
+    /* margin-top:10px;  */
+    min-width:320px;
+    background: rgba(255,255,255,0.5);       /* 半透明白 */
+    backdrop-filter: blur(10px);              /* 毛玻璃 */
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 10px;
+
+    /* 用透明度与位移做过渡，不使用 display 切换 */
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity .25s ease, transform .25s ease;
+    z-index: 100;
+  }
+  .menu .dropdown::after{
+  content:"";
+  position:absolute;
+  left:0; top:100%;
+  width:100%;
+  height:12px;            /* 桥的厚度，覆盖你原来 margin 的距离 */
+  /* 不需要颜色，保持透明就好 */
+}
+  .menu .dropdown:hover .dropdown-panel,
+  .menu .dropdown:focus-within .dropdown-panel{
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .menu .dropdown-item{
+    display:block; padding:10px 12px; border-radius:10px; color:var(--ink); white-space:nowrap;
+  }
+  .menu .dropdown-item:hover{ background: rgba(243, 246, 255, 0.2); color:var(--primary); }
+  @media (max-width:480px){
+    .menu .dropdown-panel{ left:auto; right:0; min-width:260px; }
+  }
+  /* ========== 质量评估体系 Section ========== */
+.quality-wrap{ --accent:#ff6b00; --ink:#0f172a; --muted:#64748b; }
+.quality-hero{ padding:44px 0 0; }
+.q-title{ letter-spacing:.18em; color:#ff6b00; font-weight:900; font-size:40px; margin:0 0 12px; }
+.q-sub{ color:var(--muted); line-height:1.9; margin:6px 0 24px; }
+.q-grid{ display:grid; grid-template-columns:1.05fr 1fr; gap:32px; align-items:start; }
+.q-bullets{ display:grid; gap:18px; margin-top:18px; }
+.q-chip{ display:inline-block; font-weight:800; color:#ff6b00; letter-spacing:.12em; }
+.q-flow{ display:flex; align-items:center; gap:12px; margin-top:10px; opacity:.95; }
+.q-flow .step{ font-size:12px; color:#9aa4b2 }
+.q-flow .arrow{ width:28px;height:2px;background:linear-gradient(90deg,#ffb27a,#ff6b00); border-radius:2px; opacity:.7 }
+
+/* 表格卡片（右上） */
+.q-card{ background:#fff; border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow); overflow:hidden; }
+.q-table{ width:100%; border-collapse:collapse; }
+.q-table th, .q-table td{ padding:14px 16px; border-bottom:1px solid var(--line); text-align:center; }
+.q-table th{ background:#fff7f0; color:#6b7280; font-weight:700; }
+.q-kpi{ color:#ff6b00; font-weight:900; font-variant-numeric:tabular-nums; }
+
+/* 漏斗示意（右下） */
+.q-funnel{ position:relative; display:grid; grid-template-columns:1.2fr .8fr 1fr; gap:18px; align-items:center; padding:22px 0; }
+.q-dots{ position:relative; height:200px; border-radius:14px; overflow:hidden; background: radial-gradient(180px 100px at 20% 80%, #ffe7d6 0%, transparent 70%); }
+.q-dot{ position:absolute; width:8px;height:8px;border-radius:50%; background:#ff8a3d; opacity:.9; animation:fall 3.5s linear infinite; }
+@keyframes fall{
+  0%{ transform: translateY(-20px) scale(.9); opacity:.0 }
+  12%{ opacity:1 }
+  100%{ transform: translateY(220px) scale(.85); opacity:.1 }
+}
+
+/* 中部评估“漏斗体” */
+.q-core{ height:200px; position:relative; }
+.q-core:before{
+  content:""; position:absolute; left:0; right:0; top:0; bottom:0;
+  background: conic-gradient(from 200deg, #4b1f00, #7a2d03, #b34a10, #7a2d03);
+  -webkit-mask: radial-gradient(70% 110% at 50% 0, transparent 42%, #000 43%) top/100% 50% no-repeat,
+                radial-gradient(70% 110% at 50% 100%, transparent 42%, #000 43%) bottom/100% 50% no-repeat;
+  mask: radial-gradient(70% 110% at 50% 0, transparent 42%, #000 43%) top/100% 50% no-repeat,
+        radial-gradient(70% 110% at 50% 100%, transparent 42%, #000 43%) bottom/100% 50% no-repeat;
+  border-radius:12px;
+  filter:drop-shadow(0 10px 22px rgba(120,48,0,.25));
+  opacity:.95;
+}
+.q-core-labels{ position:absolute; inset:0; display:grid; place-items:center; color:#fff; font-weight:700; text-shadow:0 2px 6px rgba(0,0,0,.3) }
+.q-bars{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; height:200px; align-items:end; }
+.q-bar{ height:0; background:linear-gradient(180deg,#ffeddc,#ff8a3d); border-radius:8px; transition:height 1s ease .2s; }
+
+/* 引用文案 */
+.q-quote{ margin:20px auto 0; padding:22px; text-align:center; color:#0f172a; background:rgba(255,255,255,.6); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); }
+.q-quote b{ font-size:20px }
+
+/* 入场动画控制 */
+.reveal-up{ transform:translateY(20px); opacity:0; transition:opacity .6s ease, transform .6s ease; }
+.reveal-up.is-in{ transform:none; opacity:1; }
+
+</style>
+</head>
+<body>
+
+<!-- 顶部导航（保持不变） -->
+<header>
+  <div class="container nav">
+    <div class="brand"><img src="images/favicon.ico" alt="OneStar Logo"></div>
+    <nav class="menu">
+      <a href="#" onclick="showPage('homePage')">首页</a>
+
+      <div class="dropdown">
+        <a href="#" class="dropdown-toggle" onclick="">数据产品</a>
+        <div class="dropdown-panel" role="menu" aria-label="数据产品列表">
+          <a class="dropdown-item" href="#" onclick="showPage('productsPage')">多模态数据采集软硬件系统 FastUMI Pro</a>
+          <a class="dropdown-item" href="#" onclick="showPage('')">数据扩增与增强系统 AugKit</a>
+          <a class="dropdown-item" href="#" onclick="showPage('')">智能标注系统 LabelKit</a>
+          <a class="dropdown-item" href="#" onclick="showPage('qualityPage')">数据质量评估系统 QualiKit</a>
+        </div>
+      </div>
+
+      <a href="#" onclick="showPage('rankingPage')">星盟测评榜单</a>
+      <a href="#solutions">解决方案</a>
+      <!-- <a href="#more">更多内容</a> -->
+      <div class="dropdown">
+        <a href="#" class="dropdown-toggle" ">更多内容</a>
+        <div class="dropdown-panel" role="menu" aria-label="更多内容">
+          <a class="dropdown-item" href="#" ">关于一星</a>
+          <a class="dropdown-item" href="#" ">联系我们</a>
+          <a class="dropdown-item" href="#" ">数据安全</a>
+          <a class="dropdown-item" href="#" ">技术文档</a>
+          <a class="dropdown-item" href="#" ">研究报告</a>
+          <a class="dropdown-item" href="#" ">职业发展</a>
+          <a class="dropdown-item" href="#" ">商业活动</a>
+        </div>
+      </div>
+      <a href="#contact" class="pill">搜索</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ====================== 首页 ====================== -->
+<section id="homePage" style="display:block;">
+  <section class="hero container" style="--hero-h: 380px;">
+    <div class="hero-grid">
+      <div>
+        <h1 class="title">高精数据驱动的<br><span class="accent">智能进化机器人</span></h1>
+        <p class="subtitle">苏州一星机器人由吉利孵化，专注于提供高效、稳定、易部署的数据采集与处理产品，服务智能机器人模型的训练与验证。</p>
+        <div class="cta">
+          <button class="btn btn-primary" onclick="showPage('productsPage')">探索产品</button>
+          <button class="btn btn-ghost">联系我们</button>
+        </div>
+      </div>
+      <div class="media">
+        <div class="back"></div>
+        <div class="back back-2"></div>
+        <div class="card" style="height:var(--hero-h);">
+          <img src="images/pic-e.jpg" alt="产品展示图" loading="eager" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 展示墙 #1 -->
+  <section class="container section">
+    <div class="gallery-carousel" data-total="4" data-autoplay="3000">
+      <div class="gallery-viewport">
+        <div class="gallery-track">
+          <div class="gallery-slide"><div class="grid9">
+            <div class="cell"><img src="images/group1/grid-1.jpg" alt=""></div>
+            <div class="cell"><img src="images/group1/grid-1.jpg" alt=""></div>
+            <div class="cell"><img src="images/group1/grid-1.jpg" alt=""></div>
+          </div></div>
+          <div class="gallery-slide"><div class="grid9">
+            <div class="cell"><img src="images/group1/grid-1.jpg" alt=""></div>
+            <div class="cell"><img src="images/group1/grid-1.jpg" alt=""></div>
+            <div class="cell"><img src="images/group1/grid-1.jpg" alt=""></div>
+          </div></div>
+          <div class="gallery-slide"><div class="grid9">
+            <div class="cell"><img src="images/group1/grid-1.jpg" alt=""></div>
+            <div class="cell"><img src="images/group1/grid-1.jpg" alt=""></div>
+            <div class="cell"><img src="images/group1/grid-1.jpg" alt=""></div>
+          </div></div>
+          <div class="gallery-slide"><div class="grid9">
+            <div class="cell"><img src="images/group1/grid-1.jpg" alt=""></div>
+            <div class="cell"><img src="images/group1/grid-1.jpg" alt=""></div>
+            <div class="cell"><img src="images/group1/grid-1.jpg" alt=""></div>
+          </div></div>
+        </div>
+      </div>
+      <button class="gallery-btn prev" aria-label="上一组"></button>
+      <button class="gallery-btn next" aria-label="下一组"></button>
+      <div class="gallery-dots" role="tablist" aria-label="切换九宫格"></div>
+    </div>
+  </section>
+
+  <!-- 展示墙 #2（略） -->
+  <section class="container section">
+    <div class="gallery-carousel" data-total="4" data-autoplay="3000">
+      <div class="gallery-viewport">
+        <div class="gallery-track">
+          <!-- 此处复用上一块的结构，图片略 -->
+          <div class="gallery-slide"><div class="grid9">
+            <div class="cell"><img src="images/group1/grid-1.jpg" alt=""></div>
+            <div class="cell"><img src="images/group1/grid-1.jpg" alt=""></div>
+            <div class="cell"><img src="images/group1/grid-1.jpg" alt=""></div>
+          </div></div>
+          <div class="gallery-slide"><div class="grid9">
+            <div class="cell"><img src="images/group1/grid-1.jpg" alt=""></div>
+            <div class="cell"><img src="images/group1/grid-1.jpg" alt=""></div>
+            <div class="cell"><img src="images/group1/grid-1.jpg" alt=""></div>
+          </div></div>
+          <div class="gallery-slide"><div class="grid9">
+            <div class="cell"><img src="images/group1/grid-1.jpg" alt=""></div>
+            <div class="cell"><img src="images/group1/grid-1.jpg" alt=""></div>
+            <div class="cell"><img src="images/group1/grid-1.jpg" alt=""></div>
+          </div></div>
+          <div class="gallery-slide"><div class="grid9">
+            <div class="cell"><img src="images/group1/grid-1.jpg" alt=""></div>
+            <div class="cell"><img src="images/group1/grid-1.jpg" alt=""></div>
+            <div class="cell"><img src="images/group1/grid-1.jpg" alt=""></div>
+          </div></div>
+        </div>
+      </div>
+      <button class="gallery-btn prev" aria-label="上一组"></button>
+      <button class="gallery-btn next" aria-label="下一组"></button>
+      <div class="gallery-dots" role="tablist" aria-label="切换九宫格"></div>
+    </div>
+  </section>
+
+  <!-- 单图 + 角标 -->
+  <section class="container section">
+    <div class="image-badge-wrap">
+      <img src="images/Embodied_AI.webp" alt="">
+      <div class="image-badge">解决方案</div>
+    </div>
+  </section>
+
+  <!-- 公告 + 快捷 -->
+  <section class="container section">
+    <div class="announce">
+      <span class="tag">公司公告</span>
+      <div class="cta"><button class="pill">联系我们</button></div>
+      <div class="body">公司公告</div>
+    </div>
+  </section>
+
+  <section class="container section" style="padding-top:24px;">
+    <div class="quick-row">
+      <div class="quick-links">
+        <a class="pill" href="#" onclick="showPage('productsPage')">数据产品</a>
+        <a class="pill" href="#" onclick="showPage('rankingPage')">测评榜单</a>
+        <a class="pill" href="#clients">客户</a>
+        <a class="pill" href="#resources">资源</a>
+        <a class="pill" href="#more">更多</a>
+      </div>
+      <div class="subscribe-box">
+        <button class="pill">订阅我们</button>
+      </div>
+    </div>
+  </section>
+</section>
+
+<!-- ====================== 数据产品页 ====================== -->
+<section id="productsPage" style="display:none;">
+
+  <!-- 标题 + 右侧图卡 -->
+  <section class="hero container">
+    <div class="hero-grid">
+      <div>
+        <h1 class="title">多模态数据采集软硬件系统 FastUMI Pro</h1>
+        <!-- <p class="subtitle">XXX</p> -->
+        <div class="cta">
+          <button class="btn btn-primary">探索产品</button>
+          <button class="btn btn-ghost">联系我们</button>
+        </div>
+      </div>
+      <div class="media">
+        <div class="back"></div>
+        <div class="card">
+          <img src="images/grid-1.png" alt="展示图">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 方案标题 -->
+  <section class="section section-highlight">
+    <div class="container title-block">
+      <h2>FastUMI Pro 数据采集方案</h2>
+      <p class="subtitle">高效 · 稳定 · 可扩展的数据采集与管理平台</p>
+    </div>
+  </section>
+
+  <!-- 九宫格视频/图片墙 -->
+  <section class="container section" id="gallery">
+    <div class="gallery-carousel" data-total="4" data-autoplay="3000">
+      <div class="gallery-viewport">
+        <div class="gallery-track">
+          <!-- 第1组 -->
+          <div class="gallery-slide">
+            <div class="grid9">
+              <div class="cell"><img src="images/group1/grid-1.jpg" alt="场景1" loading="lazy"></div>
+              <div class="cell"><img src="images/group1/grid-2.jpg" alt="场景2" loading="lazy"></div>
+              <div class="cell"><img src="images/group1/grid-3.jpg" alt="场景3" loading="lazy"></div>
+              <div class="cell"><img src="images/group1/grid-4.jpg" alt="场景4" loading="lazy"></div>
+              <div class="cell"><img src="images/group1/grid-5.jpg" alt="场景5" loading="lazy"></div>
+              <div class="cell"><img src="images/group1/grid-6.jpg" alt="场景6" loading="lazy"></div>
+              <div class="cell"><img src="images/group1/grid-7.jpg" alt="场景7" loading="lazy"></div>
+              <div class="cell"><img src="images/group1/grid-8.jpg" alt="场景8" loading="lazy"></div>
+              <div class="cell"><img src="images/group1/grid-9.jpg" alt="场景9" loading="lazy"></div>
+            </div>
+          </div>
+          <!-- 第2组 -->
+          <div class="gallery-slide">
+            <div class="grid9">
+              <div class="cell"><img src="images/group2/grid-1.jpg" alt="场景1" loading="lazy"></div>
+              <div class="cell"><img src="images/group2/grid-2.jpg" alt="场景2" loading="lazy"></div>
+              <div class="cell"><img src="images/group2/grid-3.jpg" alt="场景3" loading="lazy"></div>
+              <div class="cell"><img src="images/group2/grid-4.jpg" alt="场景4" loading="lazy"></div>
+              <div class="cell"><img src="images/group2/grid-5.jpg" alt="场景5" loading="lazy"></div>
+              <div class="cell"><img src="images/group2/grid-6.jpg" alt="场景6" loading="lazy"></div>
+              <div class="cell"><img src="images/group2/grid-7.jpg" alt="场景7" loading="lazy"></div>
+              <div class="cell"><img src="images/group2/grid-8.jpg" alt="场景8" loading="lazy"></div>
+              <div class="cell"><img src="images/group2/grid-9.jpg" alt="场景9" loading="lazy"></div>
+            </div>
+          </div>
+          <!-- 第3组 -->
+          <div class="gallery-slide">
+            <div class="grid9">
+              <div class="cell"><img src="images/group3/grid-1.jpg" alt="场景1" loading="lazy"></div>
+              <div class="cell"><img src="images/group3/grid-2.jpg" alt="场景2" loading="lazy"></div>
+              <div class="cell"><img src="images/group3/grid-3.jpg" alt="场景3" loading="lazy"></div>
+              <div class="cell"><img src="images/group3/grid-4.jpg" alt="场景4" loading="lazy"></div>
+              <div class="cell"><img src="images/group3/grid-5.jpg" alt="场景5" loading="lazy"></div>
+              <div class="cell"><img src="images/group3/grid-6.jpg" alt="场景6" loading="lazy"></div>
+              <div class="cell"><img src="images/group3/grid-7.jpg" alt="场景7" loading="lazy"></div>
+              <div class="cell"><img src="images/group3/grid-8.jpg" alt="场景8" loading="lazy"></div>
+              <div class="cell"><img src="images/group3/grid-9.jpg" alt="场景9" loading="lazy"></div>
+            </div>
+          </div>
+          <!-- 第4组 -->
+          <div class="gallery-slide">
+            <div class="grid9">
+              <div class="cell"><img src="images/group4/grid-1.jpg" alt="场景1" loading="lazy"></div>
+              <div class="cell"><img src="images/group4/grid-2.jpg" alt="场景2" loading="lazy"></div>
+              <div class="cell"><img src="images/group4/grid-3.jpg" alt="场景3" loading="lazy"></div>
+              <div class="cell"><img src="images/group4/grid-4.jpg" alt="场景4" loading="lazy"></div>
+              <div class="cell"><img src="images/group4/grid-5.jpg" alt="场景5" loading="lazy"></div>
+              <div class="cell"><img src="images/group4/grid-6.jpg" alt="场景6" loading="lazy"></div>
+              <div class="cell"><img src="images/group4/grid-7.jpg" alt="场景7" loading="lazy"></div>
+              <div class="cell"><img src="images/group4/grid-8.jpg" alt="场景8" loading="lazy"></div>
+              <div class="cell"><img src="images/group4/grid-9.jpg" alt="场景9" loading="lazy"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="gallery-btn prev" aria-label="上一组"></button>
+      <button class="gallery-btn next" aria-label="下一组"></button>
+      <div class="gallery-dots" role="tablist" aria-label="切换九宫格"></div>
+    </div>
+  </section>
+
+  <!-- 说明条幅 -->
+  <section class="container section">
+    <div class="banner">
+      <!-- 视频九宫格（大规模数据采集的视频），滑动，不同的真实场景，实验室，商超，厕所，酒店，工业，家庭，医疗场所，化学，XXXXX -->
+    </div>
+  </section>
+
+  <!-- 内容/特性区 -->
+  <section class="container section">
+    <div class="cols">
+      <div class="card">
+        <h3>说明区（搭配小标题 + 重点）</h3>
+        <p class="muted">
+          这里填：场景、主功能、技术栈、优势、成本、可扩展性、部署与运维、兼容性、开放接口、质量控制、测试方法、真实案例、风险与限制、维护与升级、数据安全与合规、SLA、支持与文档、交付时间…
+        </p>
+        <ul class="list">
+          <li>支持多传感器同步采集：视频、音频、IMU、环境传感、外部标定。</li>
+          <li>可插拔模块：VLA 适配、ROS/ROS2、Python/REST、Web 实时可视化。</li>
+          <li>自动化质检：帧率/曝光/抖动/丢包监控，高质量数据保障。</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>产品形态</h3>
+        <ol class="list">
+          <li>数据采集背包/车载/固定点位，IP 防护等级（具体由实际开模）。</li>
+          <li>洞察系统：质检、标注、审核、审计。</li>
+          <li>软件套件：采集管控、SDK、开发者工具。</li>
+          <li>配件清单。</li>
+          <li>VLA 适配。</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 技术参数与资料下载 -->
+  <section class="container section">
+    <div class="cols">
+      <div class="card">
+        <h3>技术参数</h3>
+        <p class="muted">示例内容，后续替换为你的技术规格表。</p>
+        <ul class="list">
+          <li>分辨率/帧率/码率/编码：XXXX</li>
+          <li>时间同步/时钟：XXXX</li>
+          <li>功耗/续航/重量：XXXX</li>
+          <li>接口：USB-C、PoE、以太网、Wi-Fi 6 等</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>技术参数 | 配件</h3>
+        <div class="download">
+          <button class="btn btn-primary">下载文档</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 对比表 -->
+  <section class="container section">
+    <h2>与竞品的对比？？？关键参数。</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>参数</th>
+          <th>OneStar</th>
+          <th>竞品A</th>
+          <th>竞品B</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>参数1</td><td>✓</td><td>✓</td><td>✓</td></tr>
+        <tr><td>参数2</td><td>✓</td><td>—</td><td>✓</td></tr>
+        <tr><td>参数3</td><td>✓</td><td>—</td><td>—</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 页脚 -->
+  <footer>
+    免责声明/知识产权/协议/客户隐私/开放接口/技术支持/联系我们<br>
+    © {{COMPANY_NAME}} {{YEAR}}. All rights reserved.
+  </footer>
+</section>
+
+<!-- ====================== 星盟测评榜单 ====================== -->
+<section id="rankingPage" style="display:none;">
+  <div class="container">
+    <div class="lb-top">
+      <div><h1 class="lb-title">Leaderboards</h1></div>
+      <p class="lb-desc">
+        本平台已构建具备国内领先水平的智能体模型训练系统，支持策略模型的高效构建、迭代优化与实机部署。
+        系统兼具工程级稳定性、灵活性与可扩展性，能支撑具身智能模型快速研发和规模落地的关键能力模块。
+        其核心价值在于显著提升模型训练效率、泛化能力与实际适用性。
+      </p>
+    </div>
+
+    <div class="lb-section-hint">Section</div>
+
+    <div class="lb-grid">
+      <div class="lb-card">
+        <div class="lb-head"><span class="lb-icon">⚙</span><div>基础感知能力</div></div>
+        <div class="lb-sub">评估模型对环境最基本的感知和理解能力，是所有高复杂任务的基础。</div>
+        <div class="lb-row"><div class="lb-rank">1</div><div><div class="lb-name">Gemini Robotics On-Device</div><div class="lb-bar"><span data-w="86%"></span></div></div><div class="lb-score">22.06 <small>+1.75</small></div></div>
+        <div class="lb-row"><div class="lb-rank">2</div><div><div class="lb-name">GR-3</div><div class="lb-bar"><span data-w="80%"></span></div></div><div class="lb-score">20.57 <small>+1.71</small></div></div>
+        <div class="lb-row"><div class="lb-rank">3</div><div><div class="lb-name">PI-0</div><div class="lb-bar"><span data-w="77%"></span></div></div><div class="lb-score">19.78 <small>+1.68</small></div></div>
+        <a href="#" class="lb-more">查看完整榜单</a>
+      </div>
+
+      <div class="lb-card">
+        <div class="lb-head"><span class="lb-icon">🧠</span><div>语言与多模态理解能力</div></div>
+        <div class="lb-sub">评估模型对指令的理解，以及对语音、视觉、听觉等多种信息进行有效融合的能力。</div>
+        <div class="lb-row"><div class="lb-rank">1</div><div><div class="lb-name">GR-3</div><div class="lb-bar"><span data-w="98%"></span></div></div><div class="lb-score">49.00 <small>+3.02</small></div></div>
+        <div class="lb-row"><div class="lb-rank">2</div><div><div class="lb-name">PI-0</div><div class="lb-bar"><span data-w="91%"></span></div></div><div class="lb-score">45.50 <small>+3.40</small></div></div>
+        <div class="lb-row"><div class="lb-rank">3</div><div><div class="lb-name">Gemini Robotics On-Device</div><div class="lb-bar"><span data-w="90%"></span></div></div><div class="lb-score">45.12 <small>+3.00</small></div></div>
+        <a href="#" class="lb-more">查看完整榜单</a>
+      </div>
+
+      <div class="lb-card">
+        <div class="lb-head"><span class="lb-icon">🎯</span><div>高级认知能力</div></div>
+        <div class="lb-sub">评估模型更接近人类的智能，如长期记忆、推理和规划。</div>
+        <div class="lb-row"><div class="lb-rank">1</div><div><div class="lb-name">GR-3</div><div class="lb-bar"><span data-w="60%"></span></div></div><div class="lb-score">12.96 <small>+2.34</small></div></div>
+        <div class="lb-row"><div class="lb-rank">2</div><div><div class="lb-name">PI-0</div><div class="lb-bar"><span data-w="72%"></span></div></div><div class="lb-score">16.01 <small>+2.68</small></div></div>
+        <div class="lb-row"><div class="lb-rank">3</div><div><div class="lb-name">Gemini Robotics On-Device</div><div class="lb-bar"><span data-w="81%"></span></div></div><div class="lb-score">18.06 <small>-2.71</small></div></div>
+        <a href="#" class="lb-more">查看完整榜单</a>
+      </div>
+
+      <div class="lb-card">
+        <div class="lb-head"><span class="lb-icon">🏗</span><div>物体与场景泛化</div></div>
+        <div class="lb-sub">在一组弱和加噪训练集上训练模型，在另一组完全未见过的分布和场景上测试。</div>
+        <div class="lb-row"><div class="lb-rank">1</div><div><div class="lb-name">GR-3</div><div class="lb-bar"><span data-w="96%"></span></div></div><div class="lb-score">63.77 <small>+1.53</small></div></div>
+        <div class="lb-row"><div class="lb-rank">2</div><div><div class="lb-name">Gemini Robotics On-Device</div><div class="lb-bar"><span data-w="89%"></span></div></div><div class="lb-score">59.09 <small>+1.08</small></div></div>
+        <div class="lb-row"><div class="lb-rank">3</div><div><div class="lb-name">PI-0</div><div class="lb-bar"><span data-w="85%"></span></div></div><div class="lb-score">56.51 <small>+1.82</small></div></div>
+        <a href="#" class="lb-more">查看完整榜单</a>
+      </div>
+
+      <div class="lb-card">
+        <div class="lb-head"><span class="lb-icon">🤖</span><div>跨机器人本体迁移</div></div>
+        <div class="lb-sub">评估跨机器人本体的迁移能力，衡量不同机器人硬件平台的“通用底层能力”接线。</div>
+        <div class="lb-row"><div class="lb-rank">1</div><div><div class="lb-name">Gemini Robotics On-Device</div><div class="lb-bar"><span data-w="99%"></span></div></div><div class="lb-score">95.33 <small>+2.29</small></div></div>
+        <div class="lb-row"><div class="lb-rank">2</div><div><div class="lb-name">GR-3</div><div class="lb-bar"><span data-w="93%"></span></div></div><div class="lb-score">89.27 <small>+2.01</small></div></div>
+        <div class="lb-row"><div class="lb-rank">3</div><div><div class="lb-name">PI-0</div><div class="lb-bar"><span data-w="91%"></span></div></div><div class="lb-score">87.87 <small>+3.76</small></div></div>
+        <a href="#" class="lb-more">查看完整榜单</a>
+      </div>
+
+      <div class="lb-card">
+        <div class="lb-head"><span class="lb-icon">🤝</span><div>行动与交互能力</div></div>
+        <div class="lb-sub">具身智能的核心，评估模型在物理世界中执行任务的能力。</div>
+        <div class="lb-row"><div class="lb-rank">1</div><div><div class="lb-name">Gemini Robotics On-Device</div><div class="lb-bar"><span data-w="85%"></span></div></div><div class="lb-score">13.09 <small>+1.92</small></div></div>
+        <div class="lb-row"><div class="lb-rank">2</div><div><div class="lb-name">GR-3</div><div class="lb-bar"><span data-w="74%"></span></div></div><div class="lb-score">11.91 <small>+1.85</small></div></div>
+        <div class="lb-row"><div class="lb-rank">3</div><div><div class="lb-name">PI-0</div><div class="lb-bar"><span data-w="62%"></span></div></div><div class="lb-score">9.21 <small>+1.65</small></div></div>
+        <a href="#" class="lb-more">查看完整榜单</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====================== 数据质量评估体系 ====================== -->
+<section id="qualityPage" style="display:none;" class="quality-wrap">
+  <div class="container quality-hero">
+    <div class="q-grid">
+      <!-- 左侧：标题与说明 -->
+      <div>
+        <div class="q-chip">E V A L U A T I O N  S Y S T E M</div>
+        <h1 class="q-title">评测体系</h1>
+        <h3 style="margin:20px 0 8px;">数据质量评估体系 <span style="font-weight:900;color:#ff6b00;">QualiKit</span></h3>
+        <p class="q-sub">构建标准化数据质量闭环体系，覆盖采集、标注、训练、评测等关键环节，保障多模态数据的可用性、稳定性与高适配性。</p>
+
+        <h4 style="margin-top:24px;">全流程闭环联动</h4>
+        <div class="q-flow">
+          <span class="step">需求</span><span class="arrow"></span>
+          <span class="step">采集</span><span class="arrow"></span>
+          <span class="step">标注</span><span class="arrow"></span>
+          <span class="step">训练</span><span class="arrow"></span>
+          <span class="step">评估</span><span class="arrow"></span>
+          <span class="step">验证</span>
+        </div>
+
+        <div class="q-bullets">
+          <div>· <b>行业对标评测：</b>统一指标体系，支持跨机构/跨场景可比性。</div>
+          <div>· <b>智能识别低质样本：</b>自动检测脏数据，提高采集/训练效率。</div>
+          <div>· <b>可解释质量报告：</b>支持筛选机制与训练可复盘性保障。</div>
+        </div>
+      </div>
+
+      <!-- 右侧：表格 + 漏斗示意 -->
+      <div class="reveal-up">
+        <div class="q-card">
+          <table class="q-table">
+            <thead>
+              <tr>
+                <th></th>
+                <th>未使用质量评估</th>
+                <th>使用质量评估</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>成功率</td>
+                <td>78%</td>
+                <td class="q-kpi"><span data-count-to="92">0</span>%</td>
+              </tr>
+              <tr>
+                <td>节约成本</td>
+                <td>0</td>
+                <td class="q-kpi"><span data-count-to="100">0</span> 人民币/100小时</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="q-funnel">
+          <!-- 左：流入的点（随机） -->
+          <div class="q-dots" id="qDots"></div>
+
+          <!-- 中：评估核心体 -->
+          <div class="q-core">
+            <div class="q-core-labels">规则驱动评估 · 表征模型评估</div>
+          </div>
+
+          <!-- 右：通过后的方块条形（入场长高） -->
+          <div class="q-bars" id="qBars">
+            <div class="q-bar" style="--h:60%"></div>
+            <div class="q-bar" style="--h:72%"></div>
+            <div class="q-bar" style="--h:81%"></div>
+            <div class="q-bar" style="--h:65%"></div>
+          </div>
+        </div>
+
+        <div class="q-quote">
+          <b>“数据即模型能力的边界，质量体系是可信规模的基石”</b>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ====================== 脚本：切页 + 轮播（含自动切换） ====================== -->
+<script>
+  function showPage(pageId) {
+    ['homePage','productsPage','rankingPage','qualityPage'].forEach(id=>{
+      const el=document.getElementById(id);
+      if(el) el.style.display = (id===pageId)?'block':'none';
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // 进入榜单页时触发进度条动画
+    if(pageId==='rankingPage'){
+      const bars=document.querySelectorAll('#rankingPage .lb-bar span');
+      bars.forEach(span=>{
+        const w=span.getAttribute('data-w')||'0%';
+        span.style.width='0%';
+        requestAnimationFrame(()=>{ span.style.width=w; });
+      });
+    }
+  }
+
+  // 简单轮播（多实例）
+  (function initAllGalleries () {
+    document.querySelectorAll('.gallery-carousel').forEach(function(root){
+      const track = root.querySelector('.gallery-track');
+      const slides = Array.from(root.querySelectorAll('.gallery-slide'));
+      const prevBtn = root.querySelector('.gallery-btn.prev');
+      const nextBtn = root.querySelector('.gallery-btn.next');
+      const dotsWrap = root.querySelector('.gallery-dots');
+      const viewport = root.querySelector('.gallery-viewport');
+
+      const total = slides.length;
+      let index = 0;
+      let startX = 0, currentX = 0, isDown = false;
+      const threshold = 40;
+
+      dotsWrap.innerHTML = '';
+      for (let i = 0; i < total; i++) {
+        const b = document.createElement('button');
+        b.setAttribute('role', 'tab');
+        b.setAttribute('aria-label', `第 ${i + 1} 组`);
+        b.addEventListener('click', () => goTo(i, true));
+        dotsWrap.appendChild(b);
+      }
+
+      function update() {
+        track.style.transform = `translateX(${-index * 100}%)`;
+        dotsWrap.querySelectorAll('button').forEach((b, i) => {
+          b.setAttribute('aria-selected', i === index ? 'true' : 'false');
+        });
+        if (prevBtn) prevBtn.disabled = (index === 0);
+        if (nextBtn) nextBtn.disabled = (index === total - 1);
+      }
+      function goTo(i, fromUser=false) {
+        index = Math.max(0, Math.min(total - 1, i));
+        update();
+        if (fromUser) restartAutoplay();
+      }
+      if (prevBtn) prevBtn.addEventListener('click', () => goTo(index - 1, true));
+      if (nextBtn) nextBtn.addEventListener('click', () => goTo(index + 1, true));
+
+      // 拖拽/触摸
+      function onDown(x) { isDown = true; startX = x; currentX = x; track.style.transition = 'none'; pauseAutoplay(); }
+      function onMove(x) {
+        if (!isDown) return;
+        currentX = x;
+        const dx = x - startX;
+        const base = -index * viewport.clientWidth;
+        track.style.transform = `translateX(${base + dx}px)`;
+      }
+      function onUp() {
+        if (!isDown) return;
+        isDown = false;
+        const dx = currentX - startX;
+        track.style.transition = '';
+        if (dx > threshold) goTo(index - 1, true);
+        else if (dx < -threshold) goTo(index + 1, true);
+        else update();
+        resumeAutoplay();
+      }
+      viewport.addEventListener('mousedown', e => { onDown(e.clientX); });
+      window.addEventListener('mousemove', e => onMove(e.clientX));
+      window.addEventListener('mouseup', onUp);
+      viewport.addEventListener('touchstart', e => onDown(e.touches[0].clientX), {passive:true});
+      viewport.addEventListener('touchmove',  e => onMove(e.touches[0].clientX), {passive:true});
+      viewport.addEventListener('touchend', onUp);
+
+      root.querySelectorAll('img').forEach(img => { img.addEventListener('dragstart', e => e.preventDefault()); });
+
+      // 自动切换
+      const delay = parseInt(root.getAttribute('data-autoplay') || '0', 10);
+      let timer = null;
+      function tick(){ index = (index < total - 1) ? (index + 1) : 0; update(); }
+      function startAutoplay(){ if (!delay || timer) return; timer = setInterval(tick, delay); }
+      function pauseAutoplay(){ if (timer) { clearInterval(timer); timer = null; } }
+      function resumeAutoplay(){ if (delay && !timer) timer = setInterval(tick, delay); }
+      function restartAutoplay(){ pauseAutoplay(); resumeAutoplay(); }
+      if (delay){
+        startAutoplay();
+        root.addEventListener('mouseenter', pauseAutoplay);
+        root.addEventListener('mouseleave', resumeAutoplay);
+        document.addEventListener('visibilitychange', () => { if (document.hidden) pauseAutoplay(); else resumeAutoplay(); });
+      }
+      update();
+    });
+  })();
+
+  // ===== 质量评估页：入场动画、随机点、数值递增 =====
+(function(){
+  // 简单的 in-view 触发（切到该页时也触发）
+  function revealIn(el){ requestAnimationFrame(()=> el.classList.add('is-in')); }
+
+  function mountQuality(){
+    const page = document.getElementById('qualityPage');
+    if(!page) return;
+
+    // 1) 右侧容器淡入
+    page.querySelectorAll('.reveal-up').forEach(revealIn);
+
+    // 2) 计数动画
+    page.querySelectorAll('[data-count-to]').forEach(span=>{
+      const to = parseFloat(span.getAttribute('data-count-to')||'0');
+      let t0=null; const dur=900;
+      function step(ts){
+        if(!t0) t0=ts; const p=Math.min(1,(ts-t0)/dur);
+        span.textContent = Math.round(to*p);
+        if(p<1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+
+    // 3) 右侧条形长高
+    page.querySelectorAll('#qBars .q-bar').forEach((bar,i)=>{
+      const h = bar.style.getPropertyValue('--h')||'70%';
+      requestAnimationFrame(()=>{ bar.style.height=h; });
+    });
+
+    // 4) 左侧随机点流入
+    const box = document.getElementById('qDots');
+    if(box && !box.dataset.inited){
+      box.dataset.inited = '1';
+      for(let i=0;i<40;i++){
+        const d = document.createElement('div');
+        d.className='q-dot';
+        d.style.left = (Math.random()*80+4)+'%';
+        d.style.top = (-Math.random()*120)+'px';
+        d.style.animationDelay = (Math.random()*3.5)+'s';
+        d.style.opacity = (Math.random()*0.6+0.4).toFixed(2);
+        d.style.transform = `translateY(${ -20 - Math.random()*40 }px)`;
+        box.appendChild(d);
+      }
+    }
+  }
+
+  // 当页面切换到 qualityPage 时挂载
+  const _origShowPage = window.showPage;
+  window.showPage = function(pid){
+    _origShowPage(pid);
+    if(pid==='qualityPage') mountQuality();
+  };
+})();
+
+</script>
+</body>
+</html>

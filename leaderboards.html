@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>OneStar · Leaderboards</title>
+<style>
+  :root{
+    --primary:#ff6b00;      /* 品牌橙 */
+    --ink:#0f172a;          /* 正文色 */
+    --muted:#6b7280;        /* 次级文字 */
+    --bg:#f7f7fb;           /* 背景淡灰 */
+    --card:#2f3137;         /* 榜单卡片底色 */
+    --line:rgba(15,23,42,.08);
+    --radius:16px;
+    --shadow:0 10px 28px rgba(16, 24, 40, .18);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",PingFang SC,Helvetica,Arial,"Microsoft YaHei",sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(900px 500px at 86% 30%, #e7f3ff 0%, transparent 55%),
+      radial-gradient(1100px 600px at 8% 8%, #eef3ff 0%, transparent 60%),
+      var(--bg);
+  }
+  a{color:inherit;text-decoration:none}
+  .container{max-width:1200px;margin:0 auto;padding:0 22px}
+
+  /* 顶部导航始终保留 */
+  header{
+    position:sticky;top:0;z-index:40;
+    background:rgba(255,255,255,.86);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800}
+  .brand-badge{
+    width:28px;height:28px;border-radius:8px;
+    display:grid;place-items:center;
+    color:#fff;background:linear-gradient(135deg,var(--primary),#ff9f4d);
+    box-shadow:0 6px 14px rgba(255,107,0,.25);
+  }
+  .menu{display:flex;gap:10px}
+  .menu a{padding:10px 12px;border-radius:10px}
+  .menu a:hover{background:rgba(15,23,42,.05)}
+
+  /* 页面切换容器 */
+  section.page{display:none;padding:40px 0}
+  #homePage{display:block;} /* 默认显示首页占位 */
+
+  /* 首页（占位） */
+  .hero{
+    display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:center
+  }
+  .hero h1{font-size:clamp(28px,5vw,42px);margin:0 0 10px}
+  .hero p{color:var(--muted);line-height:1.8;margin:0 0 18px}
+  .btn{border:0;border-radius:12px;padding:12px 18px;font-weight:600;cursor:pointer}
+  .btn-primary{background:var(--primary);color:#fff;box-shadow:var(--shadow)}
+  .mock-card{background:#fff;border:1px solid var(--line);border-radius:16px;height:240px;box-shadow:var(--shadow)}
+
+  /* ============= Leaderboards 页面样式 ============= */
+  .lb-top{
+    padding:24px 0 8px;
+    display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:flex-start;
+  }
+  .lb-logo{
+    display:flex;align-items:center;gap:10px;margin-bottom:8px;
+    font-weight:800;color:var(--primary)
+  }
+  .lb-logo .brand-badge{width:32px;height:32px;border-radius:10px}
+  .lb-title{
+    font-size:clamp(42px,7.5vw,72px);
+    font-weight:800;letter-spacing:.4px;line-height:1.02;margin:0;
+  }
+  .lb-desc{
+    color:var(--muted);line-height:1.9;font-size:15px
+  }
+  .lb-section-hint{
+    color:#a3a3ad;font-weight:700;margin:18px 0 12px
+  }
+
+  /* 卡片网格 */
+  .lb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media (max-width:1024px){ .lb-grid{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:640px){
+    .lb-top{grid-template-columns:1fr}
+    .lb-grid{grid-template-columns:1fr}
+  }
+
+  /* 单卡片 */
+  .lb-card{
+    background:var(--card);color:#e7eaf1;border-radius:14px;
+    padding:16px 16px 12px;box-shadow:var(--shadow)
+  }
+  .lb-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;color:#cfd6ee;font-weight:700}
+  .lb-icon{
+    width:22px;height:22px;border-radius:6px;
+    display:grid;place-items:center;
+    background:linear-gradient(135deg,#c6d3ff,#7aa0ff);
+    color:#1b2451;font-size:14px
+  }
+  .lb-sub{color:#aeb5c9;font-size:13px;line-height:1.6;margin-bottom:10px}
+
+  /* 排行行 */
+  .lb-row{
+    display:grid;grid-template-columns:26px 1fr auto;gap:10px;align-items:center;margin:9px 0
+  }
+  .lb-rank{
+    width:26px;height:26px;border-radius:7px;background:#21232a;color:#cfd6ee;
+    display:grid;place-items:center;font-weight:700;font-size:12px
+  }
+  .lb-name{font-weight:600}
+  .lb-score{font-variant-numeric:tabular-nums;color:#cfd6ee}
+
+  /* 条形进度条 + 细小刻度（装饰） */
+  .lb-bar{height:8px;border-radius:6px;background:#1f2230;overflow:hidden;margin-top:6px;position:relative}
+  .lb-bar span{
+    display:block;height:100%;border-radius:6px;
+    background:linear-gradient(90deg,#6ea0ff,#8ae4ff 70%,#b1f5ff);
+    width:0%;transition:width .8s ease;
+  }
+  .lb-bar::after{ /* 小刻度线，仅装饰 */
+    content:"";position:absolute;right:6px;top:2px;width:34px;height:4px;border-radius:2px;
+    background:linear-gradient(90deg,#98a8ff,#c0ecff)
+  }
+
+  .lb-more{display:flex;align-items:center;gap:6px;margin-top:8px;color:#aeb5c9;font-size:13px}
+  .lb-more:after{content:"→"}
+
+  /* 小动画：进入页面后让进度条滑动到指定宽度 */
+  .animate .lb-bar span[data-w]{ width:attr(data-w percentage); } /* 现代浏览器支持 */
+  /* 兼容处理：JS 会在进入时把 style.width 设置为 data-w 的值 */
+</style>
+</head>
+<body>
+
+<!-- 顶部导航（始终保留） -->
+<header>
+  <div class="container nav">
+    <div class="brand">
+      <div class="brand-badge">★</div>
+      <div>OneStar</div>
+    </div>
+    <nav class="menu">
+      <a href="#" onclick="showPage('homePage')">首页</a>
+      <a href="#" onclick="showPage('rankingPage')">星盟测评榜单</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ========== 首页（占位，不动你的顶部标题） ========== -->
+<section id="homePage" class="page">
+  <div class="container hero">
+    <div>
+      <h1>高精数据驱动的 <span style="color:var(--primary)">智能进化机器人</span></h1>
+      <p>这是首页占位区域。点击上方导航“星盟测评榜单”进入榜单页面，顶部标题不会变化。</p>
+      <button class="btn btn-primary" onclick="showPage('rankingPage')">进入星盟测评榜单</button>
+    </div>
+    <div class="mock-card"></div>
+  </div>
+</section>
+
+<!-- ========== 星盟测评榜单（按设计稿写出来） ========== -->
+<section id="rankingPage" class="page">
+  <div class="container">
+    <!-- 顶部标题区 -->
+    <div class="lb-top">
+      <div>
+        <div class="lb-logo">
+          <div class="brand-badge">★</div>
+          <div>OneStar</div>
+        </div>
+        <h1 class="lb-title">Leaderboards</h1>
+      </div>
+      <p class="lb-desc">
+        本平台已构建具备国内领先水平的智能体模型训练系统，支持策略模型的高效构建、迭代优化与实机部署。
+        系统兼具工程级稳定性、灵活性与可扩展性，能支撑具身智能模型快速研发和规模落地的关键能力模块。
+        其核心价值在于显著提升模型训练效率、泛化能力与实际适用性。
+      </p>
+    </div>
+
+    <div class="lb-section-hint">Section</div>
+
+    <!-- 三列×两行卡片 -->
+    <div class="lb-grid">
+      <!-- 1 基础感知能力 -->
+      <div class="lb-card">
+        <div class="lb-head"><span class="lb-icon">⚙</span><div>基础感知能力</div></div>
+        <div class="lb-sub">评估模型对环境最基本的感知和理解能力，是所有高复杂任务的基础。</div>
+
+        <div class="lb-row">
+          <div class="lb-rank">1</div>
+          <div>
+            <div class="lb-name">Gemini Robotics On-Device</div>
+            <div class="lb-bar"><span data-w="86%"></span></div>
+          </div>
+          <div class="lb-score">22.06 <small>+1.75</small></div>
+        </div>
+
+        <div class="lb-row">
+          <div class="lb-rank">2</div>
+          <div>
+            <div class="lb-name">GR-3</div>
+            <div class="lb-bar"><span data-w="80%"></span></div>
+          </div>
+          <div class="lb-score">20.57 <small>+1.71</small></div>
+        </div>
+
+        <div class="lb-row">
+          <div class="lb-rank">3</div>
+          <div>
+            <div class="lb-name">PI-0</div>
+            <div class="lb-bar"><span data-w="77%"></span></div>
+          </div>
+          <div class="lb-score">19.78 <small>+1.68</small></div>
+        </div>
+
+        <a href="#" class="lb-more">查看完整榜单</a>
+      </div>
+
+      <!-- 2 语言与多模态理解能力 -->
+      <div class="lb-card">
+        <div class="lb-head"><span class="lb-icon">🧠</span><div>语言与多模态理解能力</div></div>
+        <div class="lb-sub">评估模型对指令的理解，以及对语音、视觉、听觉等多种信息进行有效融合的能力。</div>
+
+        <div class="lb-row"><div class="lb-rank">1</div><div><div class="lb-name">GR-3</div><div class="lb-bar"><span data-w="98%"></span></div></div><div class="lb-score">49.00 <small>+3.02</small></div></div>
+        <div class="lb-row"><div class="lb-rank">2</div><div><div class="lb-name">PI-0</div><div class="lb-bar"><span data-w="91%"></span></div></div><div class="lb-score">45.50 <small>+3.40</small></div></div>
+        <div class="lb-row"><div class="lb-rank">3</div><div><div class="lb-name">Gemini Robotics On-Device</div><div class="lb-bar"><span data-w="90%"></span></div></div><div class="lb-score">45.12 <small>+3.00</small></div></div>
+
+        <a href="#" class="lb-more">查看完整榜单</a>
+      </div>
+
+      <!-- 3 高级认知能力 -->
+      <div class="lb-card">
+        <div class="lb-head"><span class="lb-icon">🎯</span><div>高级认知能力</div></div>
+        <div class="lb-sub">评估模型更接近人类的智能，如长期记忆、推理和规划。</div>
+
+        <div class="lb-row"><div class="lb-rank">1</div><div><div class="lb-name">GR-3</div><div class="lb-bar"><span data-w="60%"></span></div></div><div class="lb-score">12.96 <small>+2.34</small></div></div>
+        <div class="lb-row"><div class="lb-rank">2</div><div><div class="lb-name">PI-0</div><div class="lb-bar"><span data-w="72%"></span></div></div><div class="lb-score">16.01 <small>+2.68</small></div></div>
+        <div class="lb-row"><div class="lb-rank">3</div><div><div class="lb-name">Gemini Robotics On-Device</div><div class="lb-bar"><span data-w="81%"></span></div></div><div class="lb-score">18.06 <small>-2.71</small></div></div>
+
+        <a href="#" class="lb-more">查看完整榜单</a>
+      </div>
+
+      <!-- 4 物体与场景泛化 -->
+      <div class="lb-card">
+        <div class="lb-head"><span class="lb-icon">🏗</span><div>物体与场景泛化</div></div>
+        <div class="lb-sub">在一组弱和加噪训练集上训练模型，在另一组完全未见过的分布和场景上测试。</div>
+
+        <div class="lb-row"><div class="lb-rank">1</div><div><div class="lb-name">GR-3</div><div class="lb-bar"><span data-w="96%"></span></div></div><div class="lb-score">63.77 <small>+1.53</small></div></div>
+        <div class="lb-row"><div class="lb-rank">2</div><div><div class="lb-name">Gemini Robotics On-Device</div><div class="lb-bar"><span data-w="89%"></span></div></div><div class="lb-score">59.09 <small>+1.08</small></div></div>
+        <div class="lb-row"><div class="lb-rank">3</div><div><div class="lb-name">PI-0</div><div class="lb-bar"><span data-w="85%"></span></div></div><div class="lb-score">56.51 <small>+1.82</small></div></div>
+
+        <a href="#" class="lb-more">查看完整榜单</a>
+      </div>
+
+      <!-- 5 跨机器人本体迁移 -->
+      <div class="lb-card">
+        <div class="lb-head"><span class="lb-icon">🤖</span><div>跨机器人本体迁移</div></div>
+        <div class="lb-sub">评估跨机器人本体的迁移能力，衡量不同机器人硬件平台的“通用底层能力”接线。</div>
+
+        <div class="lb-row"><div class="lb-rank">1</div><div><div class="lb-name">Gemini Robotics On-Device</div><div class="lb-bar"><span data-w="99%"></span></div></div><div class="lb-score">95.33 <small>+2.29</small></div></div>
+        <div class="lb-row"><div class="lb-rank">2</div><div><div class="lb-name">GR-3</div><div class="lb-bar"><span data-w="93%"></span></div></div><div class="lb-score">89.27 <small>+2.01</small></div></div>
+        <div class="lb-row"><div class="lb-rank">3</div><div><div class="lb-name">PI-0</div><div class="lb-bar"><span data-w="91%"></span></div></div><div class="lb-score">87.87 <small>+3.76</small></div></div>
+
+        <a href="#" class="lb-more">查看完整榜单</a>
+      </div>
+
+      <!-- 6 行动与交互能力 -->
+      <div class="lb-card">
+        <div class="lb-head"><span class="lb-icon">🤝</span><div>行动与交互能力</div></div>
+        <div class="lb-sub">具身智能的核心，评估模型在物理世界中执行任务的能力。</div>
+
+        <div class="lb-row"><div class="lb-rank">1</div><div><div class="lb-name">Gemini Robotics On-Device</div><div class="lb-bar"><span data-w="85%"></span></div></div><div class="lb-score">13.09 <small>+1.92</small></div></div>
+        <div class="lb-row"><div class="lb-rank">2</div><div><div class="lb-name">GR-3</div><div class="lb-bar"><span data-w="74%"></span></div></div><div class="lb-score">11.91 <small>+1.85</small></div></div>
+        <div class="lb-row"><div class="lb-rank">3</div><div><div class="lb-name">PI-0</div><div class="lb-bar"><span data-w="62%"></span></div></div><div class="lb-score">9.21 <small>+1.65</small></div></div>
+
+        <a href="#" class="lb-more">查看完整榜单</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // 页面切换：顶部标题不变，只隐藏/显示内容区
+  function showPage(id){
+    const pages=['homePage','rankingPage'];
+    pages.forEach(pid=>{
+      const el=document.getElementById(pid);
+      if(el) el.style.display = (pid===id)?'block':'none';
+    });
+    // 滚动到顶部
+    window.scrollTo({top:0,behavior:'smooth'});
+
+    // 进入榜单页时，让进度条宽度从 0 动画到 data-w
+    if(id==='rankingPage'){
+      const bars=document.querySelectorAll('#rankingPage .lb-bar span');
+      bars.forEach(span=>{
+        const w=span.getAttribute('data-w')||'0%';
+        // 触发一次回流保证动画
+        span.style.width='0%';
+        requestAnimationFrame(()=>{ span.style.width=w; });
+      });
+    }
+  }
+</script>
+</body>
+</html>

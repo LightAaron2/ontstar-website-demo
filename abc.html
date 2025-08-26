@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>Valldate 动效覆盖版（仅粒子与方块动画，不改背景）</title>
+<style>
+  /* 容器大小与原图一模一样；把图片文件改成你的路径即可 */
+  .stage{
+    position: relative;
+    width: 682px;            /* 原图宽 */
+    height: 336px;           /* 原图高 */
+    background: url("valldate.png") center/100% 100% no-repeat; /* ← 换成你的图片路径 */
+    overflow: hidden;        /* 防止粒子溢出 */
+  }
+  /* 两个画布叠在背景图之上，且不影响鼠标事件 */
+  canvas.layer{
+    position:absolute; inset:0;
+    pointer-events:none;
+  }
+</style>
+</head>
+<body>
+  <div class="stage" id="stage">
+    <canvas class="layer" id="dots"></canvas>     <!-- 左侧小圆点 -->
+    <canvas class="layer" id="squares"></canvas>  <!-- 右侧小方块 -->
+  </div>
+
+<script>
+(() => {
+  // ====== 基础尺寸（以原图 682 × 336 为基准，自动按比例缩放坐标） ======
+  const BASE_W = 682, BASE_H = 336;
+  const stage   = document.getElementById('stage');
+  const dotsCvs = document.getElementById('dots');
+  const sqCvs   = document.getElementById('squares');
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+
+  function resizeCanvas(cvs){
+    const {clientWidth:w, clientHeight:h} = stage;
+    cvs.width  = Math.round(w * dpr);
+    cvs.height = Math.round(h * dpr);
+    const ctx = cvs.getContext('2d');
+    ctx.setTransform(dpr,0,0,dpr,0,0); // 逻辑像素绘制，保证清晰
+    return {w, h, ctx};
+  }
+
+  let dotsCtxInfo = resizeCanvas(dotsCvs);
+  let sqCtxInfo   = resizeCanvas(sqCvs);
+  window.addEventListener('resize', () => {
+    dotsCtxInfo = resizeCanvas(dotsCvs);
+    sqCtxInfo   = resizeCanvas(sqCvs);
+  });
+
+  // ====== 工具：把基准坐标换算到当前尺寸 ======
+  const sx = x => x / BASE_W * dotsCtxInfo.w;
+  const sy = y => y / BASE_H * dotsCtxInfo.h;
+
+  // ====== 颜色（接近原图配色） ======
+  const ORANGES = ['#ff7a1a','#ff6a00','#ff8a33','#ff944d'];
+  const BROWNS  = ['#994b17','#7a3a12','#5c2b0e','#40200b'];
+
+  // ====== 左侧：小圆点粒子系统 ======
+  const dotParticles = [];
+  const DOT_SPAWN_PER_SEC = 22;          // 生成速率（可微调）
+  let   dotSpawnResidue  = 0;
+  const DOT_SPEED = 65;                  // px/s（慢慢移动）
+  const DOT_TARGET = { xBase: 255, yBase: 168 }; // 漏斗口大致中心
+
+  function spawnDot() {
+    // 左侧“云”区域（与原图布局一致的矩形范围）
+    const x = rand(20, 190);
+    const y = rand(40, 300);
+    const r = rand(2, 7);
+    const color = Math.random() < 0.65 ? ORANGES[(Math.random()*ORANGES.length)|0]
+                                       : ORANGES.concat(BROWNS)[(Math.random()* (ORANGES.length+BROWNS.length))|0];
+    // 目标点增加少量抖动，更自然
+    const tx = DOT_TARGET.xBase + rand(-8, 8);
+    const ty = DOT_TARGET.yBase + rand(-12, 12);
+
+    dotParticles.push({
+      x, y, r, color, tx, ty, alpha: 1
+    });
+  }
+
+  // ====== 右侧：小方块粒子系统 ======
+  const squareParticles = [];
+  const SQ_SPAWN_PER_SEC = 6;            // 生成速率（可微调）
+  let   sqSpawnResidue   = 0;
+  const SQ_SPEED = 80;                   // 方块速度“相同”
+  const SQ_TARGET = { xBase: 620, yBase: 168 }; // 箭头末梢
+  function spawnSquare() {
+    // 漏斗右侧方块起点区域（和原图右侧小方块大致位置一致）
+    const x = rand(340, 430);
+    const y = rand(130, 210);
+    const size = rand(8, 16);
+    const colorPool = Math.random() < 0.5 ? ORANGES : BROWNS;
+    const color = colorPool[(Math.random()*colorPool.length)|0];
+    const tx = SQ_TARGET.xBase + rand(-6, 6);
+    const ty = SQ_TARGET.yBase + rand(-8, 8);
+
+    squareParticles.push({ x, y, size, color, tx, ty, alpha: 1 });
+  }
+
+  // ====== 主循环 ======
+  let last = performance.now();
+  function frame(now){
+    const dt = (now - last) / 1000; // s
+    last = now;
+
+    // 按时间生成粒子（稳定的“每秒 N 个”）
+    dotSpawnResidue += DOT_SPAWN_PER_SEC * dt;
+    while (dotSpawnResidue >= 1){ spawnDot(); dotSpawnResidue -= 1; }
+
+    sqSpawnResidue += SQ_SPAWN_PER_SEC * dt;
+    while (sqSpawnResidue >= 1){ spawnSquare(); sqSpawnResidue -= 1; }
+
+    // 更新 + 绘制：圆点
+    const dctx = dotsCtxInfo.ctx;
+    dctx.clearRect(0,0,dotsCtxInfo.w,dotsCtxInfo.h);
+    for (let i=dotParticles.length-1;i>=0;i--){
+      const p = dotParticles[i];
+      const tx = sx(p.tx), ty = sy(p.ty);
+      p.x = sx(p.x); p.y = sy(p.y); // 仅第一次会生效；后续用屏幕坐标更新
+      // 速度：指向目标，近端慢慢淡出
+      const dx = tx - p.x, dy = ty - p.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const vx = dx/dist * DOT_SPEED * dt;
+      const vy = dy/dist * DOT_SPEED * dt;
+      p.x += vx; p.y += vy;
+
+      // 距离越近越透明
+      p.alpha = Math.min(1, Math.max(0, dist / sx(60)));
+      dctx.globalAlpha = p.alpha;
+      dctx.fillStyle = p.color;
+      dctx.beginPath();
+      dctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      dctx.fill();
+      dctx.globalAlpha = 1;
+
+      // 消失条件
+      if (dist < sx(3) || p.alpha < 0.05){
+        dotParticles.splice(i,1);
+      }else{
+        // 将“基准坐标”同步为当前屏幕坐标（避免重复 sx/sy 放大）
+        p.tx = p.tx; p.ty = p.ty;
+        p.x = p.x; p.y = p.y;
+        // 把屏幕坐标还原到基准比例，供 resize 后继续正确绘制
+        p.x = p.x / dotsCtxInfo.w * BASE_W;
+        p.y = p.y / dotsCtxInfo.h * BASE_H;
+      }
+    }
+
+    // 更新 + 绘制：方块（速度相同）
+    const sctx = sqCtxInfo.ctx;
+    sctx.clearRect(0,0,sqCtxInfo.w,sqCtxInfo.h);
+    for (let i=squareParticles.length-1;i>=0;i--){
+      const p = squareParticles[i];
+      const tx = sx(p.tx), ty = sy(p.ty);
+      p.x = sx(p.x); p.y = sy(p.y);
+
+      const dx = tx - p.x, dy = ty - p.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const vx = dx/dist * SQ_SPEED * dt;
+      const vy = dy/dist * SQ_SPEED * dt;
+      p.x += vx; p.y += vy;
+
+      p.alpha = Math.min(1, Math.max(0, dist / sx(70)));
+      sctx.globalAlpha = p.alpha;
+      sctx.fillStyle = p.color;
+      const half = p.size/2;
+      sctx.fillRect(p.x - half, p.y - half, p.size, p.size);
+      sctx.globalAlpha = 1;
+
+      if (dist < sx(3) || p.alpha < 0.05){
+        squareParticles.splice(i,1);
+      }else{
+        p.x = p.x / sqCtxInfo.w * BASE_W;
+        p.y = p.y / sqCtxInfo.h * BASE_H;
+      }
+    }
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // ====== 小工具 ======
+  function rand(a,b){ return a + Math.random()*(b-a); }
+
+})();
+</script>
+</body>
+</html>
